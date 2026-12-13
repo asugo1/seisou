@@ -340,7 +340,6 @@ body.ed .onbtn{pointer-events:none}
 <div class="dlg" id="pindlg"><div class="box"><div>🔑 あんしょうばんごう</div><p class="note1" id="pinmsg"></p>
 <input id="pinin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" class="pinin">
 <div class="row"><button type="button" id="pinno">やめる</button><button type="button" class="pr" id="pinok">OK</button></div></div></div>
-<input type="file" id="evfile" accept=".json,application/json" hidden>
 <div class="toast" id="toast"></div>
 <input type="file" id="file" accept="image/*" hidden>
 <input type="file" id="efile" accept="image/*" hidden>
@@ -363,7 +362,7 @@ const NB=D.slides.length;            // 77 slides from the deck
 const TIMER=NB, HAPPYO=NB+1, N=NB+2, EVAL=N, MON=N+1; // extra pages made in the app
 const TITLES={[TIMER]:'ビジュアル タイマー',[HAPPYO]:'はっぴょう シート',[EVAL]:'ひょうか',[MON]:'みんなの がめん'};
 const IMG=i=>i===HAPPYO?IMG(75):(i<NB?'j'+String(i+1).padStart(2,'0')+'.jpg':null);
-const CACHE='seisou-v18';
+const CACHE='seisou-v19';
 const FILES=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','thumbs.jpg','shapes.json','klee.woff2','klee-b.woff2'].concat(Array.from({length:NB},(_,i)=>IMG(i)));
 const PDF={8:'きょうの しごと',43:'きょうの ふりかえり',44:'ふりかえり かいぜん',76:'つぎの もくひょう',[HAPPYO]:'はっぴょう'};
 const HIST=new Set([43,44,76]);
@@ -1413,27 +1412,23 @@ function loadWho(n){let t=null;try{t=JSON.parse(localStorage.getItem('seisou-st:
 function oStart(){setKeys();if(O.tmode==='t'){O.tmode='s';oSave()}tbtns();if(O.who){loadWho(O.who);rerender()}oStatus();if(O.on)connect();if(O.on||O.who)openO()}
 
 // ---------- teacher evaluation (stays on this device only; never sent online) ----------
-let EV=null;try{EV=JSON.parse(localStorage.getItem('seisou-evdata')||'null')}catch(_){}
-const EVN0=['なかむら','なかの','なかがわ','ほんだ','いむら','はやし'];
-const EVN=new Proxy([],{get:(t,k)=>{const a=EVN0.filter(n=>EV&&EV[n]);return typeof a[k]==='function'?a[k].bind(a):a[k]}});
+const EV={"HA": {"g": 2, "kan": {"知・技": {"goal": "窓１枚ごとに拭きムラ・拭き残しを自分で確かめて拭き直し、用具を片付ける。", "crit": "窓１枚ごとに拭きムラ・拭き残しを自分で見付けて必要に応じて拭き直し、用具を決められ場所へ整理・整頓して片付けている。", "A": "自己確認で見付けて拭き直し、教師の指摘が０～１か所。用具を声掛けなしで決められた場所へ戻す。", "B": "自己確認を行い、教師の指摘が２～３か所。指摘された箇所は拭き直せる。用具は声掛け１回以内で決められた場所へ戻す。", "C": "指摘が４か所以上、自己確認を促しても行わない、または用具を戻すのに声掛けが２回以上必要。→窓の見方カードの確認項目を指差しで確認させる。片付けでは、道具カード（どうぐの　おきば）のイラストを見せ、戻す場所を一つずつ確かめてから戻させる。"}, "思・判・表": {"goal": "自分の窓が終わり次第、次の仕上げ拭きに進み、取り組んだことと気付いたことを教師に伝える。", "crit": "自分の窓が終わり次第、黄色付せんの窓の仕上げ拭きに取り掛かり、報告で「取り組んだこと」を伝え、振り返りで気付いたこと（成果・課題・工夫のいずれか一つ）を伝えている。", "A": "教師の促しなしで黄色付せんの窓の仕上げ拭きに取り掛かり、報告で「取り組んだこと」を伝え、振り返りで選択肢なしに気付いたことを伝える。", "B": "教師の促し１回以内で仕上げ拭きに取り掛かり、報告で「取り組んだこと」を伝え、振り返りで選択肢の提示を受けて気付いたことを一つ伝える。", "C": "仕上げ拭きへの取り掛かりに促しが２回以上必要、または報告が「終わりました」のみ。→報告カードを提示。"}, "学びに向かう": {"goal": "振り返りで理由を添えて作業の感想を伝える。", "crit": "振り返りで、理由（誰がどう言ったか、誰の役に立ったか）を添えて作業の感想などを伝えている。", "A": "理由を添えて、自分から言葉で伝える。", "B": "理由を添えて、教師の提案や選択肢を使って伝える（選ぶだけでも可）。", "C": "理由を添えられない、または選択肢でも示せない。→各部屋の職員の言葉（用意できれば作業写真）を見返させる。"}}}, "NRyu": {"g": 2, "kan": {"知・技": {"goal": "手順カードで確かめながら、窓１枚ごとに窓の見方カードの３点を確かめて仕上げる。", "crit": "下段の仕上げ拭きと上段の乾拭きに手順カードどおりに取り組み、窓１枚ごとに窓の見方カードの３点（拭きムラ・拭き残し・隅）を確かめて仕上げている。", "A": "声掛けなしで窓１枚ごとに３点を確かめ、教師の指摘が０～１か所。", "B": "声掛け１回以内で３点を確かめ、教師の指摘が２～３か所。", "C": "３点の確認に声掛けが２回以上必要、または指摘が４か所以上。→窓の見方カードの確認項目を指差しで確認させる。"}, "思・判・表": {"goal": "自分の窓が終わり次第、次の仕上げ拭きに進み、報告で取り組んだことを伝え、振り返りで成果と課題を伝える。", "crit": "自分の窓が終わり次第、黄色付せんの窓の仕上げ拭きに取り掛かり、報告で「取り組んだこと」を伝え、振り返りで成果と課題を自分の言葉で伝えている。", "A": "教師の促しなしで仕上げ拭きに取り掛かり、報告で「取り組んだこと」を付け加えて伝え、振り返りで教師の問い掛けなしに成果と課題を自分の言葉で伝える。", "B": "教師の促し１回以内で仕上げ拭きに取り掛かり、報告で「取り組んだこと」を伝え、振り返りで教師の問い掛けを受けて成果と課題を一つずつ伝える。", "C": "仕上げ拭きへの取り掛かりに促しが２回以上必要、または成果のみしか言えない。→「できたこと」「難しかったこと」のどっちかな（２択）カードを提示。"}, "学びに向かう": {"goal": "職員の反応を受けて、理由を添えて作業の感想を言葉で伝える。", "crit": "各部屋の職員の反応を受けて、作業の感想に理由（誰がどう言ったか）を添えて言葉で伝えている。", "A": "問い掛けなしで、理由を添えて作業の感想を自分の言葉で伝える。", "B": "教師の問い掛けを受けて、理由を添えて作業の感想を一つ伝える。", "C": "理由を添えられない、または伝えられない。→各部屋の職員の言葉（用意できれば作業写真）を見返させる。"}}}, "NRi": {"g": 1, "kan": {"知・技": {"goal": "手順カードで確認しながら、決めた枚数の窓を洗剤を付けて拭く。", "crit": "手順カードを見ながら次の手順を確認し、決められた手順でモップを動かし、窓の枚数の目標まで洗剤を付けて拭いている。", "A": "手順を戻す声掛けなし（０回）で、「きょうの　しごと」で決めた窓の枚数の目標を手順どおりに行う。", "B": "声掛け１～２回で、「きょうの　しごと」で決めた窓の枚数の目標を最後まで行う。", "C": "声掛け３回以上、または窓の枚数の目標に届かない。→教師が青色付せんを窓に２枚ずつ貼り、拭き終えた付せんを生徒ができた数シートに１枚ずつ貼る。"}, "思・判・表": {"goal": "青色付せんが終わるたびに、取り組んだことを添えて報告する。", "crit": "教師が貼った青色付せんが終わるたびに、「終わりました」に「取り組んだこと」を添えて報告している。", "A": "付せんが終わるたびに、自分から教師の元へ行き報告する。その際、気を付けの姿勢で、相手を見て「取り組んだこと」を添えて伝える（すべて満たす。）。", "B": "付せんが終わるたびに、自分から「取り組んだこと」を添えて報告する。態度は教師の確認で整う。", "C": "促しがないと報告できない、「取り組んだこと」を言えない、または態度が教師の確認でも整わない。→報告カードを提示。"}, "学びに向かう": {"goal": "きれいになって人が喜ぶことに気付き、作業の感想を伝える。", "crit": "各部屋の職員の反応（お礼など）を受けて、作業の感想を一つ伝えている。", "A": "作業の感想を自分の言葉で伝える。", "B": "振り返りで写真や選択肢から選んで、作業の感想を一つ伝える。", "C": "選択肢でも示せない。→終了の連絡に同行させ、職員の言葉を一緒に聞かせる。"}}}, "NKo": {"g": 1, "kan": {"知・技": {"goal": "手順カードで確認しながら、決めた枚数の窓を洗剤を付けて拭く。", "crit": "手順カードを見て次の手順を確認しながら、持ち手の印を持ち、「きょうの　しごと」で決めた窓の枚数の目標まで手順どおりに洗剤を付けた窓拭きを行っている。", "A": "手順を戻す声掛けなし（０回）で、「きょうの　しごと」で決めた窓の枚数の目標まで行う。", "B": "声掛け１～２回で、「きょうの　しごと」で決めた窓の枚数の目標まで行う。", "C": "声掛け３回以上、または枚数に届かない。→手順を一つずつ（１枚ごとに）示す。"}, "思・判・表": {"goal": "青色付せんが終わるたびに、決めた形（近くに行く・気を付けの姿勢・相手を見る）で報告する。", "crit": "教師が貼った青色付せんが終わるたびに、報告を、決めた形（近くに行く・気を付けの姿勢・相手を見る）で自分から行っている。\n（本時は、報告の内容（取り組んだこと）よりも、報告の態度を重点として見取る。）", "A": "付せんが終わるたびに、自分から報告する。\n（「近くに行く」「気を付けの姿勢」「相手を見る」の３点をすべて満たす。）", "B": "付せんが終わるたびに、自分から報告する。\n（３点のうち２点を満たす。）", "C": "満たす点が１点以下、または促しがないと報告できない。→報告前に報告５点確認カードを見せ、赤枠の①～③を確認させる。"}, "学びに向かう": {"goal": "きれいになって人が喜ぶことに気付き、作業の感想を言葉や表情、選択肢で伝える。", "crit": "職員の反応や教師の感想を受け止め、作業の感想を言葉や表情、選択肢で伝えている。", "A": "職員からの言葉や教師の感想を受けて、作業の感想を自分の言葉で伝える。", "B": "教師の問い掛けや選択肢の提示を受けて、作業の感想を言葉や選択で伝える。", "C": "選択肢でも示せない、または反応が見られない。→職員からお礼を言われた場面の写真や動画を見せながら振り返る。"}}}};
+const EVN=['NRi','NKo','NRyu','HA'];
 const KAN=[['知・技','ちしき・ぎのう'],['思・判・表','しこう・はんだん・ひょうげん'],['学びに向かう','まなびに むかう ちから']];
 let EVS={};try{EVS=JSON.parse(localStorage.getItem('seisou-eval')||'{}')||{}}catch(e){}
 const evSave=()=>{try{localStorage.setItem('seisou-eval',JSON.stringify(EVS))}catch(e){}};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-let evDay=today(),evWho='なかむら';
+let evDay=today(),evWho='NRi';
 const tchMode=()=>O.who===TEACH&&O.tmode==='t';
 function evRec(n,k){const d=EVS[evDay]=EVS[evDay]||{};const s=d[n]=d[n]||{};return s[k]=s[k]||{}}
 function evalHTML(){
-  if(!EV||!EV[evWho])return `<div class="evp"><div class="evh"><b>📝 ほんじの ひょうか</b><span class="evlock">🔒 せんせい だけ</span><button type="button" id="evclose" style="margin-left:auto">とじる</button></div>
-  <div class="evbody" style="align-items:center;justify-content:center;text-align:center;gap:3%"><p style="font-size:calc(var(--u)*2);line-height:1.7">ひょうかの ポイントが まだ はいって いません。<br>「ひょうかデータ」の ファイルを よみこんで ください。<br><small>この ファイルは この iPad の なかだけに のこります。</small></p>
-  <button type="button" id="evimp" class="evimp">📂 ひょうかデータを よみこむ</button></div></div>`;
   const e=EV[evWho];
   const days=Object.keys(EVS).concat([today()]).filter((v,i,a)=>a.indexOf(v)===i).sort().reverse();
   let h=`<div class="evp"><div class="evh"><b>📝 ほんじの ひょうか</b><span class="evlock">🔒 せんせい だけ</span>
   <select id="evday">${days.map(d=>`<option${d===evDay?' selected':''}>${d}</option>`).join('')}</select>
   <button type="button" id="evclose">とじる</button></div>
-  <div class="evtabs">${EVN.map(n=>{const g=GRP[n];const r=(EVS[evDay]||{})[n]||{};const done=KAN.filter(([k])=>r[k]&&r[k].v).length;
-    return `<button type="button" data-evw="${n}" class="g${g}${n===evWho?' on':''}">${n}<small>${EV[n].code}・${g===1?'あお':'きいろ'}　${done}/3</small></button>`}).join('')}</div>
+  <div class="evtabs">${EVN.map(n=>{const r=(EVS[evDay]||{})[n]||{};const done=KAN.filter(([k])=>r[k]&&r[k].v).length;
+    return `<button type="button" data-evw="${n}" class="g${EV[n].g}${n===evWho?' on':''}">${n}<small>${EV[n].g===1?'あお':'きいろ'}　${done}/3</small></button>`}).join('')}</div>
   <div class="evbody">`;
   KAN.forEach(([k,kk])=>{const x=e.kan[k];if(!x)return;const r=evRec(evWho,k);
     const c=(x.C||'').split('→');
@@ -1451,8 +1446,7 @@ el.addEventListener('click',e=>{
   if(b.dataset.evl){const r=evRec(evWho,b.dataset.evk);r.v=r.v===b.dataset.evl?'':b.dataset.evl;r.t=Date.now();evSave();rerender();return}
   if(b.id==='evclose'){show(0);return}
   if(b.id==='evpin'){openPin('set');return}
-  if(b.id==='evimp'){$('evfile').click();return}
-  if(b.id==='evcsv'){const rows=[['ひづけ','なまえ','かんてん','ひょうか','メモ']];Object.keys(EVS).sort().forEach(d=>EVN.forEach(n=>KAN.forEach(([k])=>{const r=((EVS[d]||{})[n]||{})[k];if(r&&(r.v||r.m))rows.push([d,n,k,r.v||'',r.m||''])})));
+  if(b.id==='evcsv'){const rows=[['ひづけ','せいと','かんてん','ひょうか','メモ']];Object.keys(EVS).sort().forEach(d=>EVN.forEach(n=>KAN.forEach(([k])=>{const r=((EVS[d]||{})[n]||{})[k];if(r&&(r.v||r.m))rows.push([d,n,k,r.v||'',r.m||''])})));
     const csv='﻿'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
     const f=new File([csv],'ひょうか_'+today()+'.csv',{type:'text/csv'});
     if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(()=>{});
@@ -1477,8 +1471,6 @@ $('pindlg').addEventListener('click',e=>{const b=e.target.closest('button');cons
     if(v===O.pin){d.classList.remove('on');O.tmode='t';oSave();tbtns();rerender()}else toast('ちがいます')}});
 $('tmode').addEventListener('click',()=>{if(tchMode()){O.tmode='s';oSave();tbtns();return}if(O.pin)openPin('enter');else{O.tmode='t';oSave();tbtns();rerender()}});
 $('evalb').addEventListener('click',()=>{if(tchMode())show(EVAL)});
-$('evfile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
-  try{const j=JSON.parse(await f.text());if(!j||j.app!=='seisou-eval'||typeof j.students!=='object')throw 0;EV=j.students;localStorage.setItem('seisou-evdata',JSON.stringify(EV));if(!EV[evWho])evWho=Object.keys(EV)[0];toast('よみこみました');rerender()}catch(_){toast('この ファイルは よみこめません')}});
 
 // ---------- navigation ----------
 document.addEventListener('keydown',e=>{if(e.key==='Home'&&!EDIT)show(0)});
