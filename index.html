@@ -222,12 +222,21 @@ body.ed .onbtn{pointer-events:none}
 .onm.g1{border-color:#2f6fb5;color:#2f6fb5}.onm.g1.on{background:#2f6fb5;color:#fff}
 .onm.g2{border-color:#c99700;color:#8a6400}.onm.g2.on{background:#e0a800;color:#fff}
 .mst{position:absolute;border:0;border-radius:calc(var(--u)*.8);background:#2f6b57;color:#fff;font:inherit;font-weight:600;font-size:calc(var(--u)*1.6);cursor:pointer;box-shadow:0 2px 4px rgba(0,0,0,.25);padding:0}.mst.run{background:#c0392b}body.ed .mst{pointer-events:none}
+#tour{position:fixed;inset:0;z-index:200;display:none}#tour.on{display:block}
+#thl{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(0,0,0,.55);border:4px solid #ffd43b;transition:all .25s;pointer-events:none}
+#tcard{position:fixed;background:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 8px 30px rgba(0,0,0,.35);transition:top .25s,left .25s}
+#tcard .tn{font-size:14px;color:#777}#tcard p{font-size:21px;line-height:1.6;margin:6px 0 12px;color:#222}
+#tcard .tb{display:flex;gap:8px;align-items:center}#tcard .tb span{flex:1}
+#tcard button{font:inherit;font-size:17px;min-height:46px;padding:4px 14px;border-radius:12px;border:2px solid #2f5f4a;background:#fff;color:#2f5f4a;cursor:pointer}
+#tcard button.pr{background:#2f5f4a;color:#fff}#tcard button:disabled{opacity:.35}
+#tend{border-color:#999!important;color:#666!important}
 
 </style>
 </head>
 <body>
 <div id="stage"><div id="slide"></div></div>
 <div class="bar" id="nbar">
+  <button id="help" type="button" aria-label="つかいかた">❓ つかいかた</button>
   <button id="say" type="button">🔊 よみあげ オン</button>
   <button id="onl" type="button" hidden></button>
   <span class="st" id="st"></span>
@@ -277,6 +286,8 @@ body.ed .onbtn{pointer-events:none}
 <div class="tapgo"><div class="fl">ボタンで ページを いどう する ときに おす かいすう</div><div class="seg"><button type="button" data-sk="tapGo" data-v="1">1かい（すぐ いどう）</button><button type="button" data-sk="tapGo" data-v="2">2かい（1かいめで よむ）</button></div>
 <p class="note1">よみあげが オフの ときは、いつも 1かいで いどうします。</p></div>
 <div class="row"><button type="button" class="pr" id="sclose">とじる</button></div></div></div>
+<div id="tour"><div id="thl"></div><div id="tcard"><div class="tn" id="tnum"></div><p id="ttxt"></p>
+<div class="tb"><button type="button" id="tend">おわる</button><button type="button" id="tsay">🔊</button><span></span><button type="button" id="tprev">◀ まえ</button><button type="button" id="tnext" class="pr">つぎへ ▶</button></div></div></div>
 <div class="toast" id="toast"></div>
 <input type="file" id="file" accept="image/*" hidden>
 <input type="file" id="efile" accept="image/*" hidden>
@@ -299,7 +310,7 @@ const NB=D.slides.length;            // 77 slides from the deck
 const TIMER=NB, HAPPYO=NB+1, N=NB+2; // extra pages made in the app
 const TITLES={[TIMER]:'ビジュアル タイマー',[HAPPYO]:'はっぴょう シート'};
 const IMG=i=>i===HAPPYO?IMG(75):(i<NB?'j'+String(i+1).padStart(2,'0')+'.jpg':null);
-const CACHE='seisou-v15';
+const CACHE='seisou-v16';
 const FILES=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','thumbs.jpg','shapes.json','klee.woff2','klee-b.woff2'].concat(Array.from({length:NB},(_,i)=>IMG(i)));
 const PDF={8:'きょうの しごと',43:'きょうの ふりかえり',44:'ふりかえり かいぜん',76:'つぎの もくひょう',[HAPPYO]:'はっぴょう'};
 const HIST=new Set([43,44,76]);
@@ -432,6 +443,47 @@ function fixHTML(i){
   return h;
 }
 const KAIZEN=[[[3.9,28.0,92.0,10.4]],[[3.9,38.1,92.0,5.3]],[[3.9,43.1,92.0,25.3]],[[3.9,68.3,92.0,10.3]],[[3.9,78.4,92.0,10.3]]];
+// ---------- tutorial ----------
+const TOUR=[
+ {pg:0,t:'せいそう さぎょうの アプリです。つかいかたを いっしょに みて いきましょう。'},
+ {pg:0,sel:'.onbtn',t:'はじめに ここを おして、じぶんの なまえを えらびます。'},
+ {pg:0,sel:'.hot[data-to="1"]',t:'わくを 1かい おすと、もじを よみます。もう 1かい おすと、その ページに いきます。'},
+ {pg:0,sel:'#say',t:'ここで よみあげの オン・オフと、おす かいすうを かえられます。'},
+ {pg:2,sel:'#mst',t:'ばんしょ さぎょうでは、ここで タイマーを スタート できます。'},
+ {pg:2,sel:'#mini',t:'よこぼうを おすと、おおきな タイマーの ページに いきます。'},
+ {pg:37,sel:'#pile',t:'かずシートでは、ふせんを ゆびで ひっぱって、わくの なかに いれます。いれると かずが ふえます。'},
+ {pg:43,sel:'.ck',t:'しかくを おすと チェックが つきます。あおい チェックは、まえの けっかです。'},
+ {pg:43,sel:'#rst',t:'リセットで チェックを けせます。'},
+ {pg:43,sel:'#pdf',t:'PDFで ほぞん を おすと、なまえが はいった PDFが つくれます。'},
+ {pg:0,sel:'#edit',t:'せんせいは ここから へんしゅう できます。'},
+ {pg:0,sel:'#help',t:'これで おわりです。この ボタンで、いつでも また みられます。'}
+];
+let TI=-1;
+function tourShow(){
+  const st=TOUR[TI];const ov=$('tour');
+  if(cur!==st.pg){cur=-1;show(st.pg)}
+  setTimeout(()=>{
+    let r=null;if(st.sel){const n=[...document.querySelectorAll(st.sel)].find(x=>x.offsetParent!==null&&!x.hidden);if(n)r=n.getBoundingClientRect()}
+    const hl=$('thl'),cd=$('tcard');
+    if(r){const m=6;hl.style.cssText=`left:${r.left-m}px;top:${r.top-m}px;width:${r.width+2*m}px;height:${r.height+2*m}px`;hl.hidden=false}
+    else{hl.style.cssText='left:50%;top:40%;width:0;height:0';hl.hidden=false}
+    $('ttxt').textContent=st.t;$('tnum').textContent=(TI+1)+' / '+TOUR.length;
+    $('tprev').disabled=TI===0;$('tnext').textContent=TI===TOUR.length-1?'おわる':'つぎへ ▶';
+    const W=innerWidth,H=innerHeight,cw=Math.min(520,W-24);cd.style.width=cw+'px';
+    let top=r?(r.bottom+16+190<H?r.bottom+16:Math.max(12,r.top-16-190)):H*.35,left=r?Math.min(Math.max(12,r.left+r.width/2-cw/2),W-cw-12):(W-cw)/2;
+    cd.style.left=left+'px';cd.style.top=top+'px';
+    ov.classList.add('on');if(S.sayOn)speak(st.t);
+  },cur===st.pg?60:350);
+}
+function tourStart(){if(EDIT)return;TI=0;tourShow()}
+function tourEnd(){$('tour').classList.remove('on');TI=-1;try{localStorage.setItem('seisou-tour','1');speechSynthesis.cancel()}catch(e){}}
+$('help').addEventListener('click',tourStart);
+$('tour').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='tnext'){if(TI>=TOUR.length-1)tourEnd();else{TI++;tourShow()}}
+  if(b.id==='tprev'&&TI>0){TI--;tourShow()}
+  if(b.id==='tend')tourEnd();
+  if(b.id==='tsay')speak(TOUR[TI].t)});
+addEventListener('resize',()=>{if(TI>=0)tourShow()});
 // ---------- だんかい (1: あお・せんざい / 2: きいろ・しあげ) ----------
 const GPAGE={};[21,23,24,25,26,27,28,29,30,37].forEach(i=>GPAGE[i]=1);[22,31,32,33,34,35,36,38,44,47,48,49].forEach(i=>GPAGE[i]=2);
 const GREG={8:[[1,[34.2,59.4,60.6,15.8]],[2,[34.2,75.9,60.6,20.2]],[1,[39.5,16.8,56,6.2]],[2,[39.5,22.9,56,6.2]]],
@@ -445,9 +497,16 @@ function groupHTML(i,links,LO){
   if(pg===g)h+=`<div class="gframe g${g}"></div><div class="gtag g${g}">★ ${GNAME[g]}の シート</div>`;
   else if(pg)h+=`<div class="gdim"><span>これは ${GNAME[pg]}の シートです</span></div>`;
   (GREG[i===HAPPYO?75:i]||[]).forEach(([q,r])=>{h+=q===g?`<div class="gmine g${g}" style="${pct(r)}"><b>★</b></div>`:`<div class="gother" style="${pct(r)}"></div>`});
-  const seen={};
-  links.forEach((l,k)=>{const to=k in LO?LO[k]:l.to;const tg=GPAGE[to];if(!tg)return;const key=l.r.join(',');if(seen[key])return;seen[key]=1;
-    h+=tg===g?`<div class="glink g${g}" style="${pct(l.r)}"><b>★</b></div>`:`<div class="gother" style="${pct(l.r)}"></div>`});
+  // one outline per group of touching links to the same page, one ★ per page
+  const by={};
+  links.forEach((l,k)=>{const to=k in LO?LO[k]:l.to;if(!GPAGE[to])return;(by[to]=by[to]||[]).push(l.r.slice())});
+  for(const to in by){
+    const cl=[];
+    by[to].forEach(r=>{let c=cl.find(c=>c[0]-1.5<r[0]+r[2]&&r[0]-1.5<c[0]+c[2]&&c[1]-1.5<r[1]+r[3]&&r[1]-1.5<c[1]+c[3]);
+      if(c){const x=Math.min(c[0],r[0]),y=Math.min(c[1],r[1]);c[2]=Math.max(c[0]+c[2],r[0]+r[2])-x;c[3]=Math.max(c[1]+c[3],r[1]+r[3])-y;c[0]=x;c[1]=y}else cl.push(r)});
+    const tg=GPAGE[to];let big=0;cl.forEach((c,k)=>{if(c[2]*c[3]>cl[big][2]*cl[big][3])big=k});
+    cl.forEach((c,k)=>{h+=tg===g?`<div class="glink g${g}" style="${pct(c)}">${k===big?'<b>★</b>':''}</div>`:`<div class="gother" style="${pct(c)}"></div>`});
+  }
   return h;
 }
 const MIDA_TEXT=['てを あらっている','うわぎ ずぼんを きている','ベルトと ひもを している','つめを きっている','てぶくろを じゅんび している'];
@@ -1283,7 +1342,7 @@ async function precache(){
     caches.keys().then(ks=>ks.filter(k=>k.startsWith('seisou-')&&k!==CACHE).forEach(k=>caches.delete(k)));
   }catch(e){}
 }
-(async()=>{const v=await iget('kv','edits');if(v&&v.pages)E=v;show(fromHash());oStart();[1,2,3].forEach(pre);
+(async()=>{const v=await iget('kv','edits');if(v&&v.pages)E=v;show(fromHash());oStart();try{if(!localStorage.getItem('seisou-tour')&&!$('odlg').classList.contains('on'))setTimeout(tourStart,800)}catch(e){}[1,2,3].forEach(pre);
   try{if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('sw.js').then(()=>precache(),()=>precache());else precache()}catch(e){}})();
 }
 
