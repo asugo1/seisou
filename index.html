@@ -275,22 +275,27 @@ body.ed .onbtn{pointer-events:none}
 .mck{position:absolute;color:#d22;font-style:normal;font-weight:700;font-size:calc(var(--u)*1.5);display:flex;align-items:center;justify-content:center}
 .mnote{position:absolute;right:3%;bottom:4%;background:#d22;color:#fff;font-style:normal;border-radius:999px;padding:.1em .7em;font-size:calc(var(--u)*1.3)}
 .mname{display:flex;justify-content:space-between;align-items:center;padding:.4em .7em;font-size:calc(var(--u)*1.3);color:#333}.mname b{font-size:calc(var(--u)*1.9)}
+#nbar{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+#nbar .st{margin-right:0;flex:none;padding-right:10px}
+#nbar .sep2{width:2px;align-self:stretch;margin:4px 2px;background:#c9b98f;flex:none}#nbar .sep2[hidden]{display:none}
+#rst{border-color:#c0392b;color:#c0392b}
 
 </style>
 </head>
 <body>
 <div id="stage"><div id="slide"></div></div>
 <div class="bar" id="nbar">
-  <button id="help" type="button" aria-label="つかいかた">❓ つかいかた</button>
+  <button id="rst" type="button" hidden>🧹 リセット</button>
+  <button id="pdf" type="button" hidden>📄 PDFで ほぞん</button>
   <button id="say" type="button">🔊 よみあげ オン</button>
   <button id="onl" type="button" hidden></button>
+  <button id="help" type="button" aria-label="つかいかた">❓ つかいかた</button>
+  <span class="sep2" id="tsep" hidden></span>
   <button id="monb" type="button" hidden>👀 みんなの がめん</button>
   <button id="tmode" type="button" hidden></button>
   <button id="evalb" type="button" hidden>📝 ひょうか</button>
-  <span class="st" id="st"></span>
-  <button id="pdf" type="button" hidden>PDFで ほぞん</button>
-  <button id="rst" type="button" hidden>リセット</button>
   <button id="edit" type="button" hidden>へんしゅう</button>
+  <span class="st" id="st"></span>
 </div>
 <div class="bar" id="ebar">
   <button id="eprev" type="button" aria-label="まえの ページ">◀</button>
@@ -362,7 +367,7 @@ const NB=D.slides.length;            // 77 slides from the deck
 const TIMER=NB, HAPPYO=NB+1, N=NB+2, EVAL=N, MON=N+1; // extra pages made in the app
 const TITLES={[TIMER]:'ビジュアル タイマー',[HAPPYO]:'はっぴょう シート',[EVAL]:'ひょうか',[MON]:'みんなの がめん'};
 const IMG=i=>i===HAPPYO?IMG(75):(i<NB?'j'+String(i+1).padStart(2,'0')+'.jpg':null);
-const CACHE='seisou-v19';
+const CACHE='seisou-v20';
 const FILES=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','thumbs.jpg','shapes.json','klee.woff2','klee-b.woff2'].concat(Array.from({length:NB},(_,i)=>IMG(i)));
 const PDF={8:'きょうの しごと',43:'きょうの ふりかえり',44:'ふりかえり かいぜん',76:'つぎの もくひょう',[HAPPYO]:'はっぴょう'};
 const HIST=new Set([43,44,76]);
@@ -450,7 +455,7 @@ function show(i){
   $('pdf').hidden=!(i in PDF);
   $('edit').hidden=i!==0;
   sayBtn();
-  $('rst').hidden=!(s.checks.length||K||i===4||i===HAPPYO);
+  $('rst').hidden=!(s.checks.length||K||i===4||i===46||i===HAPPYO);
   $('st').textContent=HIST.has(i)&&pv.some(Boolean)?'あおい ✓ は ぜんかいの けっか':offlineMsg;
   if(location.hash!=='#p'+(i+1))history.replaceState(null,'','#p'+(i+1));
   s.links.forEach(l=>pre(l.to));
@@ -792,7 +797,7 @@ function clearPage(i,withPrev){
   if(!withPrev&&HIST.has(i)&&(S.checks[i]||[]).some(Boolean))S.prev[i]=S.checks[i];
   if(withPrev)delete S.prev[i];
   delete S.checks[i];delete S.notes[i];delete S.teacher[i];
-  if(i===4)S.mx=[];if(i===HAPPYO)S.hp={};
+  if(i===4)S.mx=[];if(i===HAPPYO){const f=S.hp.feel;S.hp={};if(f!=null)S.hp.feel=f}if(i===46&&S.hp)delete S.hp.feel;
 }
 $('rst').addEventListener('click',()=>{
   const m=$('rmenu');const h=HIST.has(cur);
@@ -1457,7 +1462,7 @@ el.addEventListener('change',e=>{if(cur!==EVAL)return;if(e.target.id==='evday'){
 // ---------- teacher mode switch & PIN ----------
 function tbtns(){
   const t=O.who===TEACH;const m=$('tmode'),v=$('evalb');
-  m.hidden=!t;v.hidden=!tchMode();
+  m.hidden=!t;$('tsep').hidden=!t;v.hidden=!tchMode();
   m.textContent=tchMode()?'🔒 せんせい だけ':'👀 せいとに みせて OK';m.classList.toggle('t',tchMode());
   document.body.classList.toggle('tch',tchMode());
   if(cur===EVAL&&!tchMode())show(0);
