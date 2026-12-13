@@ -298,7 +298,7 @@ const NB=D.slides.length;            // 77 slides from the deck
 const TIMER=NB, HAPPYO=NB+1, N=NB+2; // extra pages made in the app
 const TITLES={[TIMER]:'ビジュアル タイマー',[HAPPYO]:'はっぴょう シート'};
 const IMG=i=>i===HAPPYO?IMG(75):(i<NB?'j'+String(i+1).padStart(2,'0')+'.jpg':null);
-const CACHE='seisou-v12';
+const CACHE='seisou-v13';
 const FILES=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','thumbs.jpg','shapes.json','klee.woff2','klee-b.woff2'].concat(Array.from({length:NB},(_,i)=>IMG(i)));
 const PDF={8:'きょうの しごと',43:'きょうの ふりかえり',44:'ふりかえり かいぜん',76:'つぎの もくひょう',[HAPPYO]:'はっぴょう'};
 const HIST=new Set([43,44,76]);
@@ -735,8 +735,8 @@ async function renderPage(i,name){
   return c;
 }
 function askName(){return new Promise(res=>{
-  const d=$('dlg');$('nm').value=S.name||'';d.classList.add('on');setTimeout(()=>$('nm').focus(),50);
-  const done=ok=>{d.classList.remove('on');$('dok').onclick=$('dno').onclick=null;if(ok){S.name=$('nm').value.trim();save()}res(ok)};
+  const d=$('dlg');const pn=window.__pname?window.__pname():'';$('nm').value=pn||S.name||'';d.classList.add('on');setTimeout(()=>$('nm').focus(),50);
+  const done=ok=>{d.classList.remove('on');$('dok').onclick=$('dno').onclick=null;if(ok){const v=$('nm').value.trim();if(!pn||v!==pn){S.name=v;save()}else S.name=v}res(ok)};
   $('dok').onclick=()=>done(true);$('dno').onclick=()=>done(false);
 })}
 $('pdf').addEventListener('click',async()=>{
@@ -1067,6 +1067,7 @@ async function drawOver(g,i,W,H){
 // ---------- online mode (Firebase Realtime Database, REST + EventSource) ----------
 const NAMES=['いむら','なかむら','なかの','なかがわ','はやし','ほんだ'];
 const GRP={いむら:1,なかむら:1,なかの:1,なかがわ:2,はやし:2,ほんだ:2};
+window.__pname=()=>isT()?VIEW:(O.who||'');
 window.__grp=()=>GRP[isT()?VIEW:O.who]||0;
 const TEACH='きょうし';
 const OCFG={url:'__DBURL__',room:'sbdc3d7d6ea'};
