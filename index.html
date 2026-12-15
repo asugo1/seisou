@@ -380,8 +380,8 @@ const D={"s8":{"name":[63.574,15.586,29.199,3.862],"blue":[29.541,58.759,66.406,
 const NB=D.slides.length;            // 77 slides from the deck
 const TIMER=NB, HAPPYO=NB+1, N=NB+2, EVAL=N, MON=N+1; // extra pages made in the app
 const TITLES={[TIMER]:'ビジュアル タイマー',[HAPPYO]:'はっぴょう シート',[EVAL]:'ひょうか',[MON]:'みんなの がめん'};
-const IMG=i=>i===HAPPYO?IMG(75):(i<NB?'j'+String(i+1).padStart(2,'0')+'.jpg?v=25':null);
-const CACHE='seisou-v25';
+const IMG=i=>i===HAPPYO?IMG(75):(i<NB?'s26/j'+String(i+1).padStart(2,'0')+'.jpg':null);
+const CACHE='seisou-v26';
 const FILES=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','klee.woff2','klee-b.woff2'].concat(Array.from({length:NB},(_,i)=>IMG(i)));
 const PDF={8:'きょうの しごと',43:'きょうの ふりかえり',82:'ふりかえり しあげ',44:'ふりかえり かいぜん',76:'つぎの もくひょう',[HAPPYO]:'はっぴょう'};
 const HIST=new Set([43,44,76,82]);
