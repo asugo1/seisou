@@ -280,11 +280,16 @@ body.ed .onbtn{pointer-events:none}
 #nbar .sep2{width:2px;align-self:stretch;margin:4px 2px;background:#c9b98f;flex:none}#nbar .sep2[hidden]{display:none}
 #rst{border-color:#c0392b;color:#c0392b}
 
+#allb{border-color:#c0392b;color:#c0392b}#allb.on{background:#c0392b;color:#fff}
+#allban{display:none;flex:none;align-self:center;background:#c0392b;color:#fff;font-weight:600;padding:6px 14px;border-radius:999px;font-size:15px;white-space:nowrap}
+body.allon #allban{display:inline-block}
+
 </style>
 </head>
 <body>
 <div id="stage"><div id="slide"></div></div>
 <div class="bar" id="nbar">
+  <span id="allban">📢 せんせいと いっしょ</span>
   <button id="rst" type="button" hidden>🧹 リセット</button>
   <button id="pdf" type="button" hidden>📄 PDFで ほぞん</button>
   <button id="say" type="button">🔊 よみあげ オン</button>
@@ -292,6 +297,7 @@ body.ed .onbtn{pointer-events:none}
   <button id="help" type="button" aria-label="つかいかた">❓ つかいかた</button>
   <span class="sep2" id="tsep" hidden></span>
   <button id="monb" type="button" hidden>👀 みんなの がめん</button>
+  <button id="allb" type="button" hidden>📢 いっせい モード</button>
   <button id="tmode" type="button" hidden></button>
   <button id="evalb" type="button" hidden>📝 ひょうか</button>
   <span class="st" id="st"></span>
@@ -350,7 +356,7 @@ const NB=D.slides.length;            // 77 slides from the deck
 const TIMER=NB, HAPPYO=NB+1, N=NB+2, EVAL=N, MON=N+1; // extra pages made in the app
 const TITLES={[TIMER]:'ビジュアル タイマー',[HAPPYO]:'はっぴょう シート',[EVAL]:'ひょうか',[MON]:'みんなの がめん'};
 const IMG=i=>i===HAPPYO?IMG(75):(i<NB?'j'+String(i+1).padStart(2,'0')+'.jpg':null);
-const CACHE='seisou-v21';
+const CACHE='seisou-v22';
 const FILES=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','klee.woff2','klee-b.woff2'].concat(Array.from({length:NB},(_,i)=>IMG(i)));
 const PDF={8:'きょうの しごと',43:'きょうの ふりかえり',44:'ふりかえり かいぜん',76:'つぎの もくひょう',[HAPPYO]:'はっぴょう'};
 const HIST=new Set([43,44,76]);
@@ -396,6 +402,7 @@ function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUttera
 
 // ---------- page render ----------
 function show(i){
+  if(window.__lock&&window.__lock(i)){toast('いまは せんせいと いっしょに うごいて います');if(cur>=0&&location.hash!=='#p'+(cur+1))history.replaceState(null,'','#p'+(cur+1));return}
   if(i===EVAL&&!(window.__tch&&window.__tch()))i=0;
   if(i===MON&&!(window.__ist&&window.__ist()))i=0;
   if(!(i>=0&&i<N)&&i!==EVAL&&i!==MON)i=0;
@@ -665,14 +672,14 @@ el.addEventListener('click',e=>{
   if(b.dataset.key){if(tm.run)return;const k=b.dataset.key;entry=k==='C'?'':(entry+k).replace(/^0+/,'').slice(-4);
     if(tm.kind==='dur'){const sec=entryToSec(entry);if(entry){tm.total=sec;tm.left=sec}}save();tick();return}
   if(b.id==='tst'){toggleTimer();return}
-  if(b.id==='trs'){tm.run=false;tm.left=tm.total;entry='';save();tick();return}
+  if(b.id==='trs'){tm.run=false;tm.left=tm.total;entry='';save();tick();if(window.__allTm)window.__allTm();return}
 });
 function toggleTimer(){
     try{if(!audio){const A=window.AudioContext||window.webkitAudioContext;if(A)audio=new A()}if(audio&&audio.state==='suspended')audio.resume()}catch(_){}
     if(tm.run){tm.left=leftNow();tm.run=false}
     else if(tm.kind==='clock'&&(entry||tm.left<=0||tm.left>=tm.total)){if(!startClock())return;tm.run=true;entry=''}
     else{if(!tm.total){toast('じかんを いれてください');return}if(tm.left<=0)tm.left=tm.total;tm.end=Date.now()+tm.left*1000;tm.run=true;entry=''}
-    save();tick();
+    save();tick();if(window.__allTm)window.__allTm();
 }
 function openTset(){
   const d=$('tset');$('talarm').value=String(tm.alarm);$('tmsg').value=tm.msg;d.classList.add('on');
@@ -787,6 +794,7 @@ $('rmenu').addEventListener('click',e=>{
   if(!b){if(e.target===m)m.classList.remove('on');return}
   const r=b.dataset.r;m.classList.remove('on');
   try{
+    if(r==='page'&&window.__allReset)window.__allReset(cur);
     if(r==='page'){clearPage(cur,false);toast(HIST.has(cur)?'けしました（あおい ✓ で のこります）':'けしました')}
     if(r==='prev'){clearPage(cur,true);toast('あおい ✓ も けしました')}
     if(r==='all'){S.checks={};S.prev={};S.notes={};S.teacher={};S.mx=[];S.hp={};S.lastKazu=0;toast('ぜんぶの ページを けしました')}
@@ -894,6 +902,7 @@ function oReady(){return O.on&&!!O.who&&(useFB()||typeof Peer==='function')}
 function pack(){const s={};for(const k in SYNC)s[k]=S[k];return{s:JSON.stringify(s),page:cur,by:CID,t:Date.now(),seen:Date.now()}}
 function unpack(d){let s={};try{s=JSON.parse(d.s||'{}')}catch(e){}for(const k in SYNC)S[k]=s[k]!=null?s[k]:JSON.parse(JSON.stringify(SYNC[k]))}
 function oStatus(){
+  if(typeof allBtn==='function')allBtn();
   const b=$('onl');if(!b)return;const mb=$('monb');if(mb)mb.hidden=!isT();
   if(!O.on){b.hidden=!O.who;b.classList.remove('off');b.textContent='👤 '+(O.who||'')+(GRP[O.who]?'（'+(GRP[O.who]===1?'あお':'きいろ')+'）':'');return}
   b.hidden=false;b.classList.toggle('off',!conn);
@@ -915,7 +924,7 @@ function doPush(){
   fetch(nodeURL(n),{method:'PUT',body}).then(r=>{if(!r.ok)throw 0;if(!isT()){O.dirty=false;oSave()}setConn(true)}).catch(()=>{setConn(false)});
 }
 // called from show()
-function onPage(){if(!applying&&oReady()&&target())onPush()}
+function onPage(){if(isT()&&ALL&&!VIEW&&!applying)allSend(allMsg(false));if(!applying&&oReady()&&target())onPush()}
 function setConn(v){if(conn!==v){conn=v;oStatus()}}
 function applyNode(d,first){
   if(!d){if(!isT()&&first)doPush();return}
@@ -952,7 +961,7 @@ function p2pStart(){
     if(ty==='peer-unavailable'){setConn(false);clearTimeout(linkTeacher.t);linkTeacher.t=setTimeout(linkTeacher,5000);return}
     setConn(false);fails=Math.min(fails+1,6);retry(4000*fails)});
   if(t)peer.on('connection',c=>{
-    c.on('data',m=>{if(!m||!m.name||NAMES.indexOf(m.name)<0)return;CONNS[m.name]=c;c._nm=m.name;
+    c.on('data',m=>{if(!m||!m.name||NAMES.indexOf(m.name)<0)return;CONNS[m.name]=c;c._nm=m.name;if(ALL&&!c._all){c._all=1;try{c.send(allMsg(true))}catch(e){}}
       if(m.type==='state'&&m.pack){ROOM[m.name]=Object.assign({},m.pack,{seen:Date.now()});if(VIEW===m.name)applyNode(m.pack,false)}
       if(m.type==='beat'){ROOM[m.name]=Object.assign({},ROOM[m.name],{seen:Date.now()})}
       roomChanged()});
@@ -964,8 +973,8 @@ function linkTeacher(){
   if(peer.disconnected){try{peer.reconnect()}catch(e){}}
   const c=peer.connect(hid()+'-t',{reliable:true});pconn=c;
   c.on('open',()=>{setConn(true);c.send({type:'state',name:O.who,pack:pack()});O.dirty=false;oSave()});
-  c.on('data',m=>{if(m&&m.type==='state'&&m.pack)applyNode(m.pack,false)});
-  c.on('close',()=>{if(pconn===c){pconn=null;setConn(false);clearTimeout(linkTeacher.t);linkTeacher.t=setTimeout(linkTeacher,4000)}});
+  c.on('data',m=>{if(m&&m.type==='all'){allApply(m);return}if(m&&m.type==='state'&&m.pack)applyNode(m.pack,false)});
+  c.on('close',()=>{if(pconn===c){pconn=null;setConn(false);if(ALLS)allApply({on:false,quiet:1});clearTimeout(linkTeacher.t);linkTeacher.t=setTimeout(linkTeacher,4000)}});
   c.on('error',()=>{});
 }
 function connect(){
@@ -1085,6 +1094,34 @@ function loadWho(n){let t=null;try{t=JSON.parse(localStorage.getItem('seisou-st:
   for(const k in SYNC)S[k]=t&&t[k]!=null?t[k]:JSON.parse(JSON.stringify(SYNC[k]));fixS();if(n!==TEACH)S.name=n}
 function oStart(){setKeys();if(O.tmode==='t'){O.tmode='s';oSave()}tbtns();if(O.who){loadWho(O.who);rerender()}oStatus();if(O.on)connect();if(O.on||O.who)openO()}
 
+// ---------- いっせい モード（せんせいの ページ・タイマー・リセットを ぜんいんへ） ----------
+let ALL=false,ALLS=false,ALLPG=-1;
+const TMK=['kind','total','left','end','run','clock'];
+function tmPack(){const t={};TMK.forEach(k=>t[k]=tm[k]);if(t.run)t.left=Math.max(0,(t.end-Date.now())/1000);return t}
+function allMsg(withTm){const m={type:'all',on:ALL,page:cur};if(withTm)m.tm=tmPack();return m}
+function allSend(m){for(const k in CONNS){const c=CONNS[k];if(c&&c.open){try{c.send(m)}catch(e){}if(m.on)c._all=1}}}
+function allCount(){let n=0;for(const k in CONNS)if(CONNS[k]&&CONNS[k].open)n++;return n}
+function allBtn(){const b=$('allb');if(!b)return;b.hidden=!isT()||!O.on;b.classList.toggle('on',ALL);b.textContent=ALL?'📢 いっせい ちゅう（おわる）':'📢 いっせい モード'}
+$('allb').addEventListener('click',()=>{
+  if(!isT())return;
+  if(!ALL){if(VIEW){stopView();oStatus()}ALL=true;if(cur===MON||cur===EVAL)show(0);allSend(allMsg(true));toast('いっせい モード：'+allCount()+'にんの がめんが せんせいに ついて きます')}
+  else{ALL=false;allSend({type:'all',on:false});toast('いっせい モードを おわりました')}
+  allBtn();
+});
+window.__allTm=()=>{if(isT()&&ALL&&!VIEW)allSend({type:'all',on:true,page:cur,tm:tmPack()})};
+window.__allReset=p=>{if(isT()&&ALL&&!VIEW)allSend({type:'all',on:true,page:cur,reset:p})};
+window.__lock=i=>!isT()&&ALLS&&i!==ALLPG&&!(i===75&&ALLPG===HAPPYO);
+function allApply(m){
+  if(isT())return;
+  const was=ALLS;ALLS=!!m.on;document.body.classList.toggle('allon',ALLS);
+  if(!ALLS){ALLPG=-1;if(was&&!m.quiet)toast('じぶんで うごかせます');return}
+  if(!was)toast('せんせいと いっしょに うごきます');
+  if(m.tm){TMK.forEach(k=>{if(m.tm[k]!==undefined)tm[k]=m.tm[k]});if(tm.run)tm.end=Date.now()+tm.left*1000;save();try{tick()}catch(e){}}
+  if(m.reset!=null){try{clearPage(+m.reset,false);save()}catch(e){}}
+  const pg=+m.page;
+  if(pg>=0&&pg<N&&pg!==EVAL&&pg!==MON){ALLPG=pg;if(pg!==cur)show(pg);else rerender()}
+}
+
 // ---------- teacher evaluation (stays on this device only; never sent online) ----------
 const EV={"HA": {"g": 2, "kan": {"知・技": {"goal": "窓１枚ごとに拭きムラ・拭き残しを自分で確かめて拭き直し、用具を片付ける。", "crit": "窓１枚ごとに拭きムラ・拭き残しを自分で見付けて必要に応じて拭き直し、用具を決められ場所へ整理・整頓して片付けている。", "A": "自己確認で見付けて拭き直し、教師の指摘が０～１か所。用具を声掛けなしで決められた場所へ戻す。", "B": "自己確認を行い、教師の指摘が２～３か所。指摘された箇所は拭き直せる。用具は声掛け１回以内で決められた場所へ戻す。", "C": "指摘が４か所以上、自己確認を促しても行わない、または用具を戻すのに声掛けが２回以上必要。→窓の見方カードの確認項目を指差しで確認させる。片付けでは、道具カード（どうぐの　おきば）のイラストを見せ、戻す場所を一つずつ確かめてから戻させる。"}, "思・判・表": {"goal": "自分の窓が終わり次第、次の仕上げ拭きに進み、取り組んだことと気付いたことを教師に伝える。", "crit": "自分の窓が終わり次第、黄色付せんの窓の仕上げ拭きに取り掛かり、報告で「取り組んだこと」を伝え、振り返りで気付いたこと（成果・課題・工夫のいずれか一つ）を伝えている。", "A": "教師の促しなしで黄色付せんの窓の仕上げ拭きに取り掛かり、報告で「取り組んだこと」を伝え、振り返りで選択肢なしに気付いたことを伝える。", "B": "教師の促し１回以内で仕上げ拭きに取り掛かり、報告で「取り組んだこと」を伝え、振り返りで選択肢の提示を受けて気付いたことを一つ伝える。", "C": "仕上げ拭きへの取り掛かりに促しが２回以上必要、または報告が「終わりました」のみ。→報告カードを提示。"}, "学びに向かう": {"goal": "振り返りで理由を添えて作業の感想を伝える。", "crit": "振り返りで、理由（誰がどう言ったか、誰の役に立ったか）を添えて作業の感想などを伝えている。", "A": "理由を添えて、自分から言葉で伝える。", "B": "理由を添えて、教師の提案や選択肢を使って伝える（選ぶだけでも可）。", "C": "理由を添えられない、または選択肢でも示せない。→各部屋の職員の言葉（用意できれば作業写真）を見返させる。"}}}, "NRyu": {"g": 2, "kan": {"知・技": {"goal": "手順カードで確かめながら、窓１枚ごとに窓の見方カードの３点を確かめて仕上げる。", "crit": "下段の仕上げ拭きと上段の乾拭きに手順カードどおりに取り組み、窓１枚ごとに窓の見方カードの３点（拭きムラ・拭き残し・隅）を確かめて仕上げている。", "A": "声掛けなしで窓１枚ごとに３点を確かめ、教師の指摘が０～１か所。", "B": "声掛け１回以内で３点を確かめ、教師の指摘が２～３か所。", "C": "３点の確認に声掛けが２回以上必要、または指摘が４か所以上。→窓の見方カードの確認項目を指差しで確認させる。"}, "思・判・表": {"goal": "自分の窓が終わり次第、次の仕上げ拭きに進み、報告で取り組んだことを伝え、振り返りで成果と課題を伝える。", "crit": "自分の窓が終わり次第、黄色付せんの窓の仕上げ拭きに取り掛かり、報告で「取り組んだこと」を伝え、振り返りで成果と課題を自分の言葉で伝えている。", "A": "教師の促しなしで仕上げ拭きに取り掛かり、報告で「取り組んだこと」を付け加えて伝え、振り返りで教師の問い掛けなしに成果と課題を自分の言葉で伝える。", "B": "教師の促し１回以内で仕上げ拭きに取り掛かり、報告で「取り組んだこと」を伝え、振り返りで教師の問い掛けを受けて成果と課題を一つずつ伝える。", "C": "仕上げ拭きへの取り掛かりに促しが２回以上必要、または成果のみしか言えない。→「できたこと」「難しかったこと」のどっちかな（２択）カードを提示。"}, "学びに向かう": {"goal": "職員の反応を受けて、理由を添えて作業の感想を言葉で伝える。", "crit": "各部屋の職員の反応を受けて、作業の感想に理由（誰がどう言ったか）を添えて言葉で伝えている。", "A": "問い掛けなしで、理由を添えて作業の感想を自分の言葉で伝える。", "B": "教師の問い掛けを受けて、理由を添えて作業の感想を一つ伝える。", "C": "理由を添えられない、または伝えられない。→各部屋の職員の言葉（用意できれば作業写真）を見返させる。"}}}, "NRi": {"g": 1, "kan": {"知・技": {"goal": "手順カードで確認しながら、決めた枚数の窓を洗剤を付けて拭く。", "crit": "手順カードを見ながら次の手順を確認し、決められた手順でモップを動かし、窓の枚数の目標まで洗剤を付けて拭いている。", "A": "手順を戻す声掛けなし（０回）で、「きょうの　しごと」で決めた窓の枚数の目標を手順どおりに行う。", "B": "声掛け１～２回で、「きょうの　しごと」で決めた窓の枚数の目標を最後まで行う。", "C": "声掛け３回以上、または窓の枚数の目標に届かない。→教師が青色付せんを窓に２枚ずつ貼り、拭き終えた付せんを生徒ができた数シートに１枚ずつ貼る。"}, "思・判・表": {"goal": "青色付せんが終わるたびに、取り組んだことを添えて報告する。", "crit": "教師が貼った青色付せんが終わるたびに、「終わりました」に「取り組んだこと」を添えて報告している。", "A": "付せんが終わるたびに、自分から教師の元へ行き報告する。その際、気を付けの姿勢で、相手を見て「取り組んだこと」を添えて伝える（すべて満たす。）。", "B": "付せんが終わるたびに、自分から「取り組んだこと」を添えて報告する。態度は教師の確認で整う。", "C": "促しがないと報告できない、「取り組んだこと」を言えない、または態度が教師の確認でも整わない。→報告カードを提示。"}, "学びに向かう": {"goal": "きれいになって人が喜ぶことに気付き、作業の感想を伝える。", "crit": "各部屋の職員の反応（お礼など）を受けて、作業の感想を一つ伝えている。", "A": "作業の感想を自分の言葉で伝える。", "B": "振り返りで写真や選択肢から選んで、作業の感想を一つ伝える。", "C": "選択肢でも示せない。→終了の連絡に同行させ、職員の言葉を一緒に聞かせる。"}}}, "NKo": {"g": 1, "kan": {"知・技": {"goal": "手順カードで確認しながら、決めた枚数の窓を洗剤を付けて拭く。", "crit": "手順カードを見て次の手順を確認しながら、持ち手の印を持ち、「きょうの　しごと」で決めた窓の枚数の目標まで手順どおりに洗剤を付けた窓拭きを行っている。", "A": "手順を戻す声掛けなし（０回）で、「きょうの　しごと」で決めた窓の枚数の目標まで行う。", "B": "声掛け１～２回で、「きょうの　しごと」で決めた窓の枚数の目標まで行う。", "C": "声掛け３回以上、または枚数に届かない。→手順を一つずつ（１枚ごとに）示す。"}, "思・判・表": {"goal": "青色付せんが終わるたびに、決めた形（近くに行く・気を付けの姿勢・相手を見る）で報告する。", "crit": "教師が貼った青色付せんが終わるたびに、報告を、決めた形（近くに行く・気を付けの姿勢・相手を見る）で自分から行っている。\n（本時は、報告の内容（取り組んだこと）よりも、報告の態度を重点として見取る。）", "A": "付せんが終わるたびに、自分から報告する。\n（「近くに行く」「気を付けの姿勢」「相手を見る」の３点をすべて満たす。）", "B": "付せんが終わるたびに、自分から報告する。\n（３点のうち２点を満たす。）", "C": "満たす点が１点以下、または促しがないと報告できない。→報告前に報告５点確認カードを見せ、赤枠の①～③を確認させる。"}, "学びに向かう": {"goal": "きれいになって人が喜ぶことに気付き、作業の感想を言葉や表情、選択肢で伝える。", "crit": "職員の反応や教師の感想を受け止め、作業の感想を言葉や表情、選択肢で伝えている。", "A": "職員からの言葉や教師の感想を受けて、作業の感想を自分の言葉で伝える。", "B": "教師の問い掛けや選択肢の提示を受けて、作業の感想を言葉や選択で伝える。", "C": "選択肢でも示せない、または反応が見られない。→職員からお礼を言われた場面の写真や動画を見せながら振り返る。"}}}};
 const EVN=['NRi','NKo','NRyu','HA'];
@@ -1130,6 +1167,7 @@ el.addEventListener('input',e=>{if(cur!==EVAL)return;const t=e.target;if(t.datas
 el.addEventListener('change',e=>{if(cur!==EVAL)return;if(e.target.id==='evday'){evDay=e.target.value;rerender()}});
 // ---------- teacher mode switch & PIN ----------
 function tbtns(){
+  if(typeof allBtn==='function')allBtn();
   const t=O.who===TEACH;const m=$('tmode'),v=$('evalb');
   m.hidden=!t;$('tsep').hidden=!t;v.hidden=!tchMode();
   m.textContent=tchMode()?'🔒 せんせい だけ':'👀 せいとに みせて OK';m.classList.toggle('t',tchMode());
