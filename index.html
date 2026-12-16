@@ -325,6 +325,9 @@ body.monpg #slide{aspect-ratio:auto;width:100vw;height:calc(100dvh - var(--bar) 
 .hcard i{position:absolute;right:4%;top:6%;font-style:normal;color:#d22;font-size:calc(var(--u)*5);font-weight:700}
 .kin{position:absolute;display:flex;align-items:center;gap:.4em;justify-content:center;background:#fff;border:2px solid #2f6b57;border-radius:calc(var(--u)*1);font-size:calc(var(--u)*1.5);color:#2f6b57;z-index:4}
 .kin select{font:inherit;font-size:calc(var(--u)*1.8);padding:0 .3em}
+.gobtn.sm{font-size:calc(var(--u)*1.1);padding:0 .3em}
+.kin{white-space:nowrap;font-size:calc(var(--u)*1.6)}
+.kin{font-size:calc(var(--u)*1.35)}
 
 </style>
 </head>
@@ -459,7 +462,7 @@ function show(i){
   if(i===MON&&!(window.__ist&&window.__ist()))i=0;
   if(!(i>=0&&i<N)&&i!==EVAL&&i!==MON)i=0;
   if(i===75&&!EDIT)i=HAPPYO;
-  {const g=(window.__isT&&window.__isT())?0:(window.__grp?window.__grp():0);if(i===43&&g===2)i=82;else if(i===82&&g===1)i=43}
+  
   if(i===cur)return;cur=i;closeMenu();
   const {h,s,K,pv}=pageHTML(i);const P=E.pages[i]||{};
   document.body.classList.toggle('monpg',i===MON);
@@ -504,7 +507,7 @@ function pageHTML(i){
       h+=`<div class="total" id="tot" style="${pct(K.paren)}"></div>`;
       h+=`<select class="tsel" id="tsel" aria-label="せんせいが かく かず" style="${pct(K.sel)}">${Array.from({length:101},(_,n)=>`<option value="${n}">${n} まい</option>`).join('')}</select>`;
     }
-    h+=`<label class="kin" style="${pct([70.5,48,22.5,5.2])}">まいすうを いれる<select id="kin" aria-label="まいすうを いれる">${Array.from({length:61},(_,n)=>`<option value="${n}">${n}</option>`).join('')}</select>まい</label>`;
+    h+=`<label class="kin" style="${pct(i===38?[78.3,87.4,19,5.6]:[69,87.4,27,5.8])}">まいすうを いれる<select id="kin" aria-label="まいすうを いれる">${Array.from({length:61},(_,n)=>`<option value="${n}">${n}</option>`).join('')}</select>まい</label>`;
   }
   h+=itemsHTML(i);
   return {h,s,K,pv};
@@ -569,10 +572,10 @@ function fixHTML(i){
   if(i===50)MSG.forEach((r,k)=>{const v=S.msg[k];
     if(v)h+=`<button type="button" class="msgb" data-say="${esc(v)}" style="${pct(r)}"><span>${esc(v).replace(/\n/g,'<br>')}</span></button>`;
     h+=`<button type="button" class="medit" data-medit="${k}" aria-label="ことばを かえる" style="left:${r[0]+r[2]-4.2}%;top:${r[1]-4.6}%">✏ かえる</button>`});
-  if(i===43)h+=`<button class="gobtn" type="button" data-go="44" style="${pct([76,61.4,19,3.9])}">かいぜん シートへ →</button><button class="gobtn" type="button" data-go="${HAPPYO}" style="${pct([76,66.0,19,3.9])};background:#2f7d4f">はっぴょう する →</button>`;
+  if(i===43)h+=`<button class="gobtn sm" type="button" data-go="44" style="${pct([61,1.2,7.6,3.7])}">かいぜん へ</button><button class="gobtn sm" type="button" data-go="${HAPPYO}" style="${pct([61,5.3,7.6,3.7])};background:#2f7d4f">はっぴょう へ</button>`;
   if(i===44)h+=`<button class="gobtn" type="button" data-go="${HAPPYO}" style="${pct([78,2,19,4])};background:#2f7d4f">はっぴょう する →</button>`;
   if(i===45){const c=S.checks[hpPg()]||[];HCARD.forEach((r,k)=>{h+=`<button type="button" class="hcard${c[8+k]?' on':''}" data-hc="${k}" aria-label="${HAPPY[k]}" style="${pct(r)}">${c[8+k]?'<i>✔</i>':''}</button>`})}
-  if(KAZU[i])h+=`<button class="gobtn" type="button" data-go="${i===37?38:37}" style="${pct([76,12.8,20,4.2])};background:${i===37?'#c79100':'#1f6fb2'}">${i===37?'きいろの かずシートへ →':'あおの かずシートへ →'}</button>`;
+  if(KAZU[i])h+=`<button class="gobtn" type="button" data-go="${i===37?38:37}" style="${pct([56,17.4,22,4.2])};background:${i===37?'#c79100':'#1f6fb2'}">${i===37?'きいろの かずシートへ →':'あおの かずシートへ →'}</button>`;
   if(i===HAPPYO)h+=happyHTML();
   return h;
 }
@@ -581,8 +584,9 @@ const MFACE=[[22.2,61.9,8.6,9.8],[30.5,61.9,8.6,9.8],[38.8,61.9,8.6,9.8]];
 const MHAPPY=[[41.5,44.6,13.6,17.4],[54.9,44.6,13.6,17.4],[68.3,44.6,13.6,17.4],[81.6,44.6,13.6,17.4]];
 const HCARD=[[4.1,24,43.9,28.2],[50.4,24,43.9,28.2],[4.1,53.8,43.9,28.2],[50.4,53.8,43.9,28.2]];
 const hpPg=()=>(window.__grp&&window.__grp()===2)?82:43;
+const gRed=i=>{if(window.__isT&&window.__isT())return i;const g=window.__grp?window.__grp():0;return i===43&&g===2?82:i===82&&g===1?43:i};
 const EXC={8:[[4,7]],43:[[8,11],[12,13]],82:[[8,11],[12,13],[14,18],[19,23]]};
-const MEMO={37:[4.6,88.6,90.8,5.2],38:[40,80.6,54,4.2]};
+const MEMO={37:[4.6,88.6,62.5,5.2],38:[40,80.6,54,4.2]};
 const KD=['すみまで ふけた','ふきむらに きづいた','パッドを かえられた','じぶんで ほうこくした','そのほか'],DF=['じゅんび','れんらく','まどふき','ほうこく','かたづけ'];
 const PICK={48:{r:[14.6,30.4,70.8,50.6],b:14,h:'できた ことを １つ えらぼう',o:KD,n:'→ ふりかえり シートにも ☑が つきます'},
   49:{r:[14.6,30.4,70.8,50.6],b:19,h:'むずかしかった ばめんを １つ えらぼう',o:DF,n:'→ ふりかえり シートにも ☑が つきます'}};
@@ -867,8 +871,8 @@ el.addEventListener('click',e=>{
   if(nav&&!b.classList.contains('mini')){const tx=b.dataset.sayt||b.dataset.say||(b.classList.contains('gobtn')?b.textContent.trim():'');if(!twoTap(b,tx))return}
   else if((b.dataset.say!==undefined||b.dataset.sayk!==undefined)&&S.sayOn&&sayTap(b)){b.classList.add('on');setTimeout(()=>b.classList.remove('on'),400);speak(b.dataset.sayk!==undefined?MIDA_TEXT[+b.dataset.sayk]:b.dataset.say)}
   if(b.dataset.online!==undefined){openO();return}
-  if(b.dataset.go!==undefined){b.classList.add('on');const to=+b.dataset.go;if(b.dataset.preset&&!tm.run){tm.kind='dur';tm.total=tm.left=+b.dataset.preset;entry='';save()}setTimeout(()=>show(to),70);return}
-  if(b.dataset.to!==undefined){if(+b.dataset.to<0)return;b.classList.add('on');setTimeout(()=>show(+b.dataset.to),70);return}
+  if(b.dataset.go!==undefined){b.classList.add('on');const to=gRed(+b.dataset.go);if(b.dataset.preset&&!tm.run){tm.kind='dur';tm.total=tm.left=+b.dataset.preset;entry='';save()}setTimeout(()=>show(to),70);return}
+  if(b.dataset.to!==undefined){if(+b.dataset.to<0)return;b.classList.add('on');setTimeout(()=>show(gRed(+b.dataset.to)),70);return}
   if(b.dataset.k!==undefined){const k=+b.dataset.k;const a=S.checks[cur]=S.checks[cur]||[];{const G=(EXC[cur]||[]).find(([p,q])=>k>=p&&k<=q);if(G&&!a[k])for(let x=G[0];x<=G[1];x++)if(x!==k&&a[x]){a[x]=false;const o=el.querySelector(`.ck[data-k="${x}"]`);if(o)o.classList.remove('y')}}a[k]=!a[k];b.classList.toggle('y',!!a[k]);save();return}
   if(b.dataset.mx!==undefined){const k=+b.dataset.mx;S.mx[k]=S.mx[k]===b.dataset.v?null:b.dataset.v;save();b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',S.mx[k]===x.dataset.v));return}
   if(b.dataset.hc!==undefined){const k=+b.dataset.hc;const pg=hpPg();const a=S.checks[pg]=S.checks[pg]||[];const on=!a[8+k];for(let x=8;x<=11;x++)a[x]=false;a[8+k]=on;save();rerender();if(on){if(S.sayOn)speak(HAPPY[k]);toast('きょうの ふりかえりに つけました')}return}
