@@ -335,7 +335,7 @@ body.monpg #slide{aspect-ratio:auto;width:100vw;height:calc(100dvh - var(--bar) 
 .rcol{position:absolute;z-index:6;background:#2f6b57;display:flex;flex-direction:column;gap:calc(var(--u)*.45);padding:calc(var(--u)*.2) 0;box-sizing:border-box}
 .rrow{display:flex;align-items:stretch;gap:calc(var(--u)*.4);flex:1}
 .rrow b{color:#fff;font-size:calc(var(--u)*2.1);width:1.3em;display:flex;align-items:center;justify-content:center}
-.gobtn.rc{position:static;font-size:calc(var(--u)*1.75);padding:0 .3em;white-space:nowrap;overflow:hidden}
+.gobtn.rc{position:static;font-size:calc(var(--u)*1.5);padding:0 .3em;white-space:nowrap;overflow:hidden}
 .msgb{font-size:calc(var(--u)*2.15);font-weight:700;line-height:1.3;letter-spacing:.08em;border-color:#cfcfcf;font-family:inherit}
 #wb{border-color:#6a4fb3;color:#6a4fb3}
 .wl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
@@ -355,7 +355,7 @@ body.monpg #slide{aspect-ratio:auto;width:100vw;height:calc(100dvh - var(--bar) 
 #ver{margin-left:auto;flex:none;align-self:center;font-size:13px;color:#789;white-space:nowrap;padding:0 6px}
 .bigf{border:calc(var(--u)*.35) solid #ffd54a;border-radius:calc(var(--u)*.8);background-repeat:no-repeat;background-color:#fff;box-shadow:0 0 calc(var(--u)*1) rgba(255,213,74,.7)}
 #tsnd{font:inherit;font-size:17px;padding:6px;margin-left:8px}
-.rrow.r2 .gobtn.rc{font-size:calc(var(--u)*1.45);letter-spacing:0}
+.rrow.r2 .gobtn.rc{font-size:calc(var(--u)*1.2);letter-spacing:0}
 .dlg,.hdlg{bottom:var(--bar,64px)!important}
 .pin{border:0;background:rgba(255,213,74,.18);border-radius:calc(var(--u)*.6);outline:2px dashed #e9a;cursor:pointer}
 .npad{position:absolute;left:20%;top:16%;width:60%;z-index:40;background:#fff;border:3px solid #d22;border-radius:16px;box-shadow:0 6px 20px rgba(0,0,0,.3);padding:12px;display:flex;flex-direction:column;gap:8px}
@@ -416,6 +416,9 @@ body.wsh #wsside{width:34px;padding:3px;background:transparent}body.wsh #wsside 
 
 .wtg{position:absolute;z-index:9;border:0;border-radius:1em;background:#555;color:#fff;white-space:nowrap;padding:0;font-size:calc(var(--u)*1.3);font-weight:700;opacity:.85}
 
+
+.photo.empty.il{background:url(il3.svg) center/contain no-repeat #fffdf4;border:3px solid #fff}
+.dmk.sm{white-space:normal;max-width:10.4%;font-size:calc(var(--u)*1.0);line-height:1.15;transform:translateY(-25%)}
 
 </style>
 </head>
@@ -503,12 +506,12 @@ const D={"ws":{"83":[{"t":"mx","k":0,"r":[7.14,38.51,2.39,3.37]},{"t":"mx","k":1
 const NB=D.slides.length;            // 77 slides from the deck
 const TIMER=NB, HAPPYO=NB+1, N=NB+2, EVAL=N, MON=N+1; // extra pages made in the app
 const TITLES={[TIMER]:'ビジュアル タイマー',[HAPPYO]:'はっぴょう シート',[EVAL]:'ひょうか',[MON]:'みんなの がめん'};
-const IMG=i=>i===HAPPYO?IMG(75):(i<NB?'s39/j'+String(i+1).padStart(2,'0')+'.jpg':null);
-const CACHE='seisou-v40';setTimeout(()=>{const e=document.getElementById('ver');if(e)e.textContent='バージョン '+CACHE.replace('seisou-','')},0);
+const IMG=i=>i===HAPPYO?IMG(75):(i<NB?'s40/j'+String(i+1).padStart(2,'0')+'.jpg':null);
+const CACHE='seisou-v41';setTimeout(()=>{const e=document.getElementById('ver');if(e)e.textContent='バージョン '+CACHE.replace('seisou-','')},0);
 const FILES=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','klee.woff2','klee-b.woff2'].concat(Array.from({length:NB},(_,i)=>IMG(i)));
 const PDF={83:'ワークシート せんざい はじめ（うえ）',84:'ワークシート せんざい はじめ（した）',85:'ワークシート せんざい ふりかえり（うえ）',86:'ワークシート せんざい ふりかえり（した）',87:'ワークシート しあげ はじめ（うえ）',88:'ワークシート しあげ はじめ（した）',89:'ワークシート しあげ ふりかえり（うえ）',90:'ワークシート しあげ ふりかえり（した）',8:'きょうの しごと',43:'きょうの ふりかえり',82:'ふりかえり しあげ',44:'ふりかえり かいぜん',76:'つぎの もくひょう',[HAPPYO]:'はっぴょう'};
 const HIST=new Set([43,44,76,82]);
-const PHOTO={43:[D.s43.photo],50:[[15.26,33.31,21.67,21.75],[61.45,33.31,21.67,21.75]]};
+const PHOTO={43:[D.s43.photo],3:[[81.2,16.6,15,25]],50:[[15.26,33.31,21.67,21.75],[61.45,33.31,21.67,21.75]]};
 const ZONE=[5.6,34.6,88.9,51.3];
 const KAZU={37:{c:'blue',pile:[80,19.5,8,11.5],cnt:[70.5,35.2]},38:{c:'yellow',pile:[80,19.5,8,11.5],cnt:[70.5,35.2],paren:[63.3,86.9,7.6,3.6],sel:[23.6,90.5,9.5,4.4]}};
 const MIDA={cards:[3.85,22.67,41.49,60.31,79.13],w:17.54,text:[55.06,18.89]};
@@ -541,7 +544,7 @@ async function iset(st,k,v){try{const d=await db();await new Promise(r=>{const t
 const pct=r=>`left:${r[0]}%;top:${r[1]}%;width:${r[2]}%;height:${r[3]}%`;
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cache={};
-window.imgErr=im=>{const n=+(im.dataset.n||0);im.dataset.n=n+1;const f=(im.getAttribute('src')||'').split('/').pop();if(n<4)im.src=(['s39','s38','s37','s36','s35','s34','s33','s32'][n])+'/'+f+(n?'':'?r='+Date.now());else if(!sessionStorage.getItem('rl')){sessionStorage.setItem('rl','1');location.reload()}};
+window.imgErr=im=>{const n=+(im.dataset.n||0);im.dataset.n=n+1;const f=(im.getAttribute('src')||'').split('/').pop();if(n<4)im.src=(['s40','s39','s38','s37','s36','s35','s34','s33','s32'][n])+'/'+f+(n?'':'?r='+Date.now());else if(!sessionStorage.getItem('rl')){sessionStorage.setItem('rl','1');location.reload()}};
 function pre(i){const s=IMG(i);if(!s||cache[i])return;const im=new Image();im.src=s;cache[i]=im}
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
 new ResizeObserver(()=>{document.documentElement.style.setProperty('--u',el.clientWidth/100+'px');if(cur===HAPPYO)fitBubbles()}).observe(el);
@@ -616,7 +619,7 @@ function pageHTML(i){
   h+=groupHTML(i,s.links,LO);
   const ck=S.checks[i]||[],pv=HIST.has(i)?(S.prev[i]||[]):[];
   h+=s.checks.map((c,k)=>`<button class="ck${ck[k]?' y':''}${pv[k]?' p':''}" type="button" aria-label="チェック" data-k="${k}" style="${pct(c.r)}"></button>`).join('');
-  (PHOTO[i]||[]).forEach((r,k)=>{h+=`<button class="photo empty" type="button" aria-label="しゃしん" data-p="${k}" style="${pct(r)}"></button>`});
+  (PHOTO[i]||[]).forEach((r,k)=>{h+=`<button class="photo empty${i===3?' il':''}" type="button" aria-label="しゃしん" data-p="${k}" style="${pct(r)}"></button>`});
   const K=KAZU[i];
   if(K){
     h+=`<div class="zone" style="${pct(ZONE)}"></div>`;
@@ -660,7 +663,7 @@ function fixHTML(i){
     {const T=window.__isT&&window.__isT();const B=(go,t,c,w)=>`<button class="gobtn rc" type="button" data-fix="1" data-go="${go}" style="background:${c}${w?';flex:1':''}">${t}</button>`;
      const nx=nextStep();const NB=['①の かずシート','②の ふりかえり','③の できたこと・むずかしかったこと','④の かいぜん','⑤の はっぴょう'];
      if(!T&&nx)h+=`<div class="nxt" style="${pct([5.5,63.4,89,7.6])}">👉 つぎは <b>${NB[nx-1]}</b> を おそう</div>`;
-     h+=`<div class="rcol${!T&&nx?' n'+nx:''}" style="${pct([37,16.3,38,25.4])}">`+
+     h+=`<div class="rcol${!T&&nx?' n'+nx:''}" style="${pct([37,16.3,33,25.4])}">`+
       `<div class="rrow"><b>①</b>${B(37,'ふけた かず（あお）','#1f6fb2',1)}${B(38,'（きいろ）','#c79100',1)}</div>`+
       `<div class="rrow r2"><b>②</b>${B(43,'ふりかえり（せんざい）','#2f7d4f',1)+B(82,'ふりかえり（しあげ）','#b07800',1)}</div>`+
       `<div class="rrow"><b>③</b>${B(47,'できたこと・むずかしかったこと','#c79100',1)}</div>`+
@@ -683,7 +686,7 @@ function fixHTML(i){
      if(window.__isT&&window.__isT()){const o=i<87?87:83;h+=`<button type="button" class="gobtn wnav wsw" data-go="${o+(fr?2:0)}" data-fix="1" style="${pct([31.5,93.5,11.5,5.5])}">${i<87?'しあげ（きいろ）へ':'せんざい（あお）へ'}</button>`}}
     h+=`<button type="button" class="gobtn wnav" data-go="0" style="${pct([1,93.5,10,5.5])};background:#6b5b3e">◀ メニュー</button>`}
   if(i===0){h+=`<button type="button" class="wsb v" data-go="83" data-fix="1" style="${pct([79.2,26.6,17.4,17.2])}"><img alt="" src="${IMG(83)}"><span><b>ワークシート</b><br>せんざい（あお）</span></button><button type="button" class="wsb v y" data-go="87" data-fix="1" style="${pct([79.2,45.2,17.4,17.2])}"><img alt="" src="${IMG(87)}"><span><b>ワークシート</b><br>しあげ（きいろ）</span></button>`}
-  if(i===1||i===3){const M=doneMarks(i);M.forEach(([r,t])=>{h+=`<div class="dmk${t==='済'?' ok':''}" style="${r[0]===75.6?"":"transform:translateX(-100%);"}left:${r[0]}%;top:${r[1]}%">${esc(t)}</div>`})}
+  if(i===1||i===3){const M=doneMarks(i);M.forEach(([r,t])=>{h+=`<div class="dmk${t==='済'?' ok':''}${r[0]===70.4?' sm':''}" style="${r[0]===70.4?"":"transform:translateX(-100%);"}left:${r[0]}%;top:${r[1]}%">${esc(t)}</div>`})}
   if(i===4){ // みだしなみ
     MIDA.cards.forEach((x,k)=>{
       const v=S.mx[k];
@@ -733,7 +736,7 @@ function doneMarks(i){const T=window.__isT&&window.__isT();const NM=T?window.__n
   const F={mx:s=>(s.mx||[]).some(v=>v==='o'),job:s=>((s.checks||{})[8]||[]).some(Boolean),kazu:s=>+s.lastKazu>0,
     fk:(s,g)=>(((s.checks||{})[g===2?82:43])||[]).slice(0,14).some(Boolean),hp:(s,g)=>(((s.checks||{})[g===2?82:43])||[]).slice(8,12).some(Boolean),
     feel:s=>(s.hp||{}).feel!=null,kd:s=>(((s.checks||{})[82])||[]).slice(14,24).some(Boolean),kz:s=>(((s.checks||{})[44])||[]).some(Boolean)};
-  const P=i===1?[['mx',[50.3,12.2]],['job',[50.3,43.6]]]:[['kazu',[75.6,17.4]],['fk',[75.6,22.4]],['kd',[75.6,27.4],2],['kz',[75.6,32.4],2],['hp',[38,41.7]],['feel',[96,45.2]]];
+  const P=i===1?[['mx',[50.3,12.2]],['job',[50.3,43.6]]]:[['kazu',[70.4,17.4]],['fk',[70.4,22.4]],['kd',[70.4,27.4],2],['kz',[70.4,32.4],2],['hp',[38,41.7]],['feel',[96,45.2]]];
   const out=[];P.forEach(([k,pos,onlyG])=>{const L=NM.filter(n=>!onlyG||gp(n)===onlyG);if(!L.length)return;const done=L.map(n=>{const s=st(n);return !!(s&&F[k](s,gp(n)))});
     if(!done.some(Boolean))return;if(done.every(Boolean)){out.push([pos,'済']);return}
     out.push([pos,'未：'+L.filter((n,j)=>!done[j]).map(n=>IN[n]||n.slice(0,1)).join('・')])});return out}
