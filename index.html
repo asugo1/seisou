@@ -517,8 +517,8 @@ const D={"ws":{"83":[{"t":"mx","k":0,"r":[7.14,38.51,2.39,3.37]},{"t":"mx","k":1
 const NB=D.slides.length;            // 77 slides from the deck
 const TIMER=NB, HAPPYO=NB+1, N=NB+2, EVAL=N, MON=N+1; // extra pages made in the app
 const TITLES={[TIMER]:'ビジュアル タイマー',[HAPPYO]:'はっぴょう シート',[EVAL]:'ひょうか',[MON]:'みんなの がめん'};
-const IMG=i=>i===HAPPYO?IMG(75):(i<NB?'s41/j'+String(i+1).padStart(2,'0')+'.jpg':null);
-const CACHE='seisou-v42';setTimeout(()=>{const e=document.getElementById('ver');if(e)e.textContent='バージョン '+CACHE.replace('seisou-','')},0);
+const IMG=i=>i===HAPPYO?IMG(75):(i<NB?'s42/j'+String(i+1).padStart(2,'0')+'.jpg':null);
+const CACHE='seisou-v43';setTimeout(()=>{const e=document.getElementById('ver');if(e)e.textContent='バージョン '+CACHE.replace('seisou-','')},0);
 const FILES=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','klee.woff2','klee-b.woff2'].concat(Array.from({length:NB},(_,i)=>IMG(i)));
 const PDF={83:'ワークシート せんざい はじめ（うえ）',84:'ワークシート せんざい はじめ（した）',85:'ワークシート せんざい ふりかえり（うえ）',86:'ワークシート せんざい ふりかえり（した）',87:'ワークシート しあげ はじめ（うえ）',88:'ワークシート しあげ はじめ（した）',89:'ワークシート しあげ ふりかえり（うえ）',90:'ワークシート しあげ ふりかえり（した）',8:'きょうの しごと',43:'きょうの ふりかえり',82:'ふりかえり しあげ',44:'ふりかえり かいぜん',76:'つぎの もくひょう',[HAPPYO]:'はっぴょう'};
 const HIST=new Set([43,44,76,82]);
@@ -555,7 +555,7 @@ async function iset(st,k,v){try{const d=await db();await new Promise(r=>{const t
 const pct=r=>`left:${r[0]}%;top:${r[1]}%;width:${r[2]}%;height:${r[3]}%`;
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cache={};
-window.imgErr=im=>{const n=+(im.dataset.n||0);im.dataset.n=n+1;const f=(im.getAttribute('src')||'').split('/').pop();if(n<4)im.src=(['s41','s40','s39','s38','s37','s36','s35','s34','s33','s32'][n])+'/'+f+(n?'':'?r='+Date.now());else if(!sessionStorage.getItem('rl')){sessionStorage.setItem('rl','1');location.reload()}};
+window.imgErr=im=>{const n=+(im.dataset.n||0);im.dataset.n=n+1;const f=(im.getAttribute('src')||'').split('/').pop();if(n<4)im.src=(['s42','s41','s40','s39','s38','s37','s36','s35','s34','s33','s32'][n])+'/'+f+(n?'':'?r='+Date.now());else if(!sessionStorage.getItem('rl')){sessionStorage.setItem('rl','1');location.reload()}};
 function pre(i){const s=IMG(i);if(!s||cache[i])return;const im=new Image();im.src=s;cache[i]=im}
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
 new ResizeObserver(()=>{document.documentElement.style.setProperty('--u',el.clientWidth/100+'px');if(cur===HAPPYO)fitBubbles()}).observe(el);
